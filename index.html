@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GiveShare</title>
+    <style>
+      :root {
+        --bg: #0d0a0c;
+        --panel: #161113;
+        --panel-2: #1e151a;
+        --text: #f3ecf2;
+        --muted: rgba(255, 255, 255, 0.72);
+        --shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        background:
+          radial-gradient(circle at 20% 0%, rgba(224, 19, 231, 0.18), transparent 24%),
+          radial-gradient(circle at 78% 22%, rgba(255, 91, 131, 0.14), transparent 20%),
+          linear-gradient(180deg, #090608 0%, #0f0a0e 100%);
+        color: var(--text);
+        font-family: "Segoe UI", Arial, sans-serif;
+      }
+
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: stretch;
+        padding: 10px;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      .app {
+        width: min(1320px, 100%);
+        min-height: calc(100vh - 20px);
+        display: grid;
+        grid-template-columns: 208px minmax(0, 1fr) 232px;
+      }
+
+      .sidebar {
+        background: linear-gradient(180deg, #181316 0%, #171113 100%);
+        padding: 14px 12px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .brand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 4px 8px 2px;
+      }
+
+      .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; }
+      .brand-mark svg { width: 100%; height: 100%; display: block; }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 28px;
+        letter-spacing: -0.04em;
+        line-height: 0.95;
+        font-weight: 600;
+      }
+
+      .brand p {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .nav {
+        display: grid;
+        gap: 8px;
+        margin-top: 4px;
+      }
+
+      .nav button,
+      .nav a {
+        border: 0;
+        width: 100%;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.78);
+        padding: 10px 12px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        gap: 0;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        appearance: none;
+        transition: transform 160ms ease, background 160ms ease, color 160ms ease;
+      }
+
+      .nav button:hover,
+      .nav a:hover {
+        transform: translateX(2px);
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .nav button.active,
+      .nav a.active {
+        background: linear-gradient(90deg, #f0eadf 0%, #f1ceda 40%, #ea3d8d 100%);
+        color: #1c1115;
+        box-shadow: 0 8px 18px rgba(234, 61, 141, 0.2);
+      }
+
+      .sidebar-card {
+        margin-top: auto;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(233, 187, 227, 0.92));
+        border-radius: 24px;
+        color: #f0f0f0;
+        min-height: 164px;
+        padding: 18px 16px 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        position: relative;
+      }
+
+      .sidebar-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(230, 19, 231, 0.02), rgba(19, 19, 19, 0.08) 68%);
+      }
+
+      .sidebar-card * { position: relative; }
+
+      .hands {
+        display: grid;
+        place-items: center;
+        height: 66px;
+        color: #da1de2;
+        font-size: 48px;
+        line-height: 1;
+        text-shadow: 0 0 18px rgba(230, 19, 231, 0.38);
+      }
+
+      .sidebar-card h2 {
+        margin: 0;
+        color: #f7d8ff;
+        font-size: 20px;
+        line-height: 1.02;
+        letter-spacing: -0.03em;
+        text-align: center;
+      }
+
+      .sidebar-card p {
+        margin: 6px 0 0;
+        color: #251c22;
+        font-size: 11px;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .main {
+        background:
+          radial-gradient(circle at 72% 0%, rgba(255, 91, 131, 0.18), transparent 18%),
+          radial-gradient(circle at 20% 15%, rgba(214, 16, 224, 0.18), transparent 22%),
+          linear-gradient(180deg, #2a0721 0%, #720b4b 42%, #780f48 100%);
+        padding: 14px 14px 12px;
+        display: grid;
+        grid-template-rows: auto auto auto auto 1fr;
+        gap: 8px;
+        overflow: hidden;
+      }
+
+      .hero-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+
+      #home,
+      #request-items,
+      #my-donations,
+      #my-requests,
+      #my-profile,
+      #donation-history {
+        scroll-margin-top: 16px;
+      }
+
+      .hero {
+        background: linear-gradient(135deg, #40003f 0%, #68004a 56%, #5b0538 100%);
+        border-radius: 28px;
+        padding: 16px 20px 16px 20px;
+        min-height: 158px;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .hero h2 {
+        margin: 0;
+        font-size: 41px;
+        line-height: 0.98;
+        letter-spacing: -0.06em;
+        max-width: 600px;
+      }
+
+      .hero p {
+        margin: 8px 0 0;
+        max-width: 510px;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .cta-row { display: flex; gap: 10px; margin-top: 14px; }
+
+      .cta-row button,
+      .search-bar button {
+        border: 0;
+        cursor: pointer;
+        color: inherit;
+      }
+
+      .cta-row button {
+        padding: 11px 18px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .btn-primary {
+        color: white;
+        background: linear-gradient(90deg, #d914e4 0%, #e92de1 100%);
+        box-shadow: 0 10px 20px rgba(217, 20, 228, 0.22);
+      }
+
+        .btn-secondary {
+        background: #efe3ea;
+        color: #5b0538 !important;
+        font-weight: 800;
+      }
+
+        .btn-secondary * {
+        color: #5b0538 !important;
+      }
+
+      .profile {
+        align-self: stretch;
+        background: linear-gradient(180deg, #c10fd0 0%, #0a090b 82%);
+        border-radius: 28px;
+        min-height: 188px;
+        padding: 12px 12px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .avatar {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        margin-top: 4px;
+        background: linear-gradient(180deg, #f1d4df 0%, #d07ad0 100%);
+        border: 3px solid rgba(255, 255, 255, 0.7);
+        box-shadow: 0 10px 22px rgba(0, 0, 0, 0.24);
+        display: grid;
+        place-items: center;
+        color: #2b1020;
+        font-size: 22px;
+        font-weight: 900;
+        letter-spacing: -0.08em;
+      }
+
+      .profile h3 { margin: 8px 0 2px; font-size: 17px; letter-spacing: -0.03em; }
+      .profile span { color: rgba(255, 255, 255, 0.72); font-size: 11px; font-weight: 700; }
+
+      .stats {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+      }
+
+      .stat { text-align: center; }
+      .stat strong { display: block; font-size: 22px; line-height: 1; margin-bottom: 5px; }
+      .stat small { color: rgba(255, 255, 255, 0.72); font-size: 11px; font-weight: 700; }
+
+      .search-bar {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        background: rgba(224, 19, 231, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 999px;
+        padding: 0 6px 0 14px;
+        align-items: center;
+        min-height: 28px;
+      }
+
+      .search-input { display: flex; gap: 10px; align-items: center; }
+      .search-icon { color: #ff4ee2; font-size: 16px; }
+
+      .search-input input {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        color: white;
+        outline: none;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .search-input input::placeholder { color: rgba(255, 255, 255, 0.74); }
+
+      .search-bar button {
+        border-radius: 999px;
+        padding: 8px 14px;
+        background: transparent;
+        color: #ffffff;
+        font-weight: 800;
+        font-size: 12px;
+        box-shadow: none;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 0;
+      }
+
+      .section-head h4 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+      .section-head a { color: rgba(255, 255, 255, 0.76); text-decoration: none; font-size: 12px; font-weight: 700; }
+
+      .categories {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .category {
+        border: 0;
+        background: transparent;
+        color: var(--text);
+        text-align: center;
+        padding: 0;
+        cursor: default;
+      }
+
+      .category .chip {
+        width: 60px;
+        height: 60px;
+        border-radius: 21px;
+        margin: 0 auto 6px;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(circle at 28% 28%, rgba(255, 255, 255, 0.08), transparent 36%),
+          linear-gradient(180deg, #37051f 0%, #12060b 100%);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      }
+
+      .category span { display: block; font-size: 11px; color: rgba(255, 255, 255, 0.9); font-weight: 600; }
+
+      .category-icon {
+        width: 26px;
+        height: 26px;
+        display: block;
+        color: rgba(255, 255, 255, 0.96);
+      }
+
+      .category-icon path,
+      .category-icon rect,
+      .category-icon circle,
+      .category-icon line,
+      .category-icon polyline,
+      .category-icon polygon {
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .category-icon .filled { fill: currentColor; stroke: none; }
+
+      .cards {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 6px;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .cards::-webkit-scrollbar { display: none; }
+
+      .item-card {
+        background: rgba(12, 10, 11, 0.88);
+        border-radius: 22px;
+        overflow: hidden;
+        min-height: 168px;
+        display: flex;
+        flex-direction: column;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        flex: 0 0 clamp(240px, 30vw, 320px);
+        scroll-snap-align: start;
+      }
+
+      .item-media { height: 112px; position: relative; overflow: hidden; background-size: cover; background-position: center; }
+      .card-sweater { background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Winter_Woolen_Handmade_Sweater_for_Men.webp/500px-Winter_Woolen_Handmade_Sweater_for_Men.webp.png'); }
+      .card-books { background-image: url('https://upload.wikimedia.org/wikipedia/commons/3/32/Stack_of_Books_for_decor.jpg'); }
+      .card-bear { background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Handmade_teddy_bear.jpg/960px-Handmade_teddy_bear.jpg'); }
+
+      .item-title { font-size: 14px; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
+      .item-meta, .item-distance { margin: 0; color: rgba(255, 255, 255, 0.7); font-size: 11px; font-weight: 600; }
+      .item-distance::before { content: "⌖"; margin-right: 5px; color: rgba(255, 255, 255, 0.82); }
+
+      .rightbar {
+        background: linear-gradient(180deg, #0e0b0d 0%, #130d11 100%);
+        padding: 12px 12px 10px;
+        display: grid;
+        gap: 12px;
+        align-content: start;
+      }
+
+      .panel {
+        background: linear-gradient(180deg, rgba(187, 15, 211, 0.98), rgba(13, 10, 12, 0.96) 82%);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        padding: 12px;
+      }
+
+      .quick-actions { padding-bottom: 12px; }
+      .quick-actions h4 { margin: 0 0 10px; font-size: 18px; }
+      .action-list { display: grid; gap: 12px; }
+      .action-item { display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: center; color: var(--text); cursor: pointer; }
+
+      .action-item button,
+      .action-item .emoji,
+      .action-item .gift,
+      .action-item .plus {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        background: #f0edf0;
+        color: #7713aa;
+        font-size: 24px;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+      }
+
+      .action-item .emoji {
+        border-radius: 50%;
+        border: 4px solid #f0edf0;
+        color: transparent;
+        position: relative;
+        background: transparent;
+      }
+
+      .action-item .emoji::before {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border-radius: 50%;
+        border: 3px solid #f0edf0;
+      }
+
+      .action-item .gift { color: #f0edf0; font-size: 31px; background: transparent; }
+      .action-item .plus { font-size: 28px; font-weight: 800; }
+
+      .action-copy strong { display: block; font-size: 14px; }
+      .action-copy span { display: block; font-size: 10px; color: rgba(255, 255, 255, 0.72); margin-top: 2px; font-weight: 600; }
+
+      .activity h4 { margin: 0 0 10px; font-size: 18px; }
+      .activity-list { display: grid; gap: 10px; }
+      .activity-item { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; }
+      .check { color: #dfd7dc; font-size: 16px; line-height: 1.2; }
+      .activity-item strong { display: block; font-size: 11px; font-weight: 800; }
+      .activity-item time { display: block; color: rgba(255, 255, 255, 0.68); font-size: 9px; margin-top: 3px; font-weight: 600; }
+
+      .item-body {
+      padding: 14px;
+      }
+
+      img,
+      svg {
+        max-width: 100%;
+        height: auto;
+      }
+
+      @media (max-width: 1024px) {
+        .app {
+          grid-template-columns: 180px 1fr;
+        }
+
+        .rightbar {
+          display: none;
+        }
+
+        .hero-row {
+          grid-template-columns: 1fr;
+        }
+
+        .hero h2 {
+          font-size: 34px;
+        }
+
+        .categories {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      @media (max-width: 768px) {
+        body {
+          padding: 0;
+        }
+
+        .app {
+          display: block;
+          min-height: 100vh;
+        }
+
+        .sidebar,
+        .main,
+        .rightbar {
+          width: 100%;
+        }
+
+        .sidebar {
+          padding: 16px;
+        }
+
+        .main {
+          padding: 16px;
+        }
+
+        .sidebar-card {
+          display: none;
+        }
+
+        .nav {
+          display: flex;
+          gap: 8px;
+          overflow-x: auto;
+          padding-bottom: 8px;
+          scrollbar-width: none;
+        }
+
+        .nav::-webkit-scrollbar {
+          display: none;
+        }
+
+        .nav a {
+          white-space: nowrap;
+        }
+
+        .hero {
+          min-height: auto;
+          padding: 20px;
+        }
+
+        .hero h2 {
+          font-size: 28px;
+          line-height: 1.1;
+        }
+
+        .hero p {
+          font-size: 14px;
+        }
+
+        .cta-row {
+          flex-direction: column;
+        }
+
+        .cta-row button {
+          width: 100%;
+        }
+
+        .search-bar {
+          grid-template-columns: 1fr;
+          gap: 8px;
+          padding: 10px;
+        }
+
+        .search-bar button {
+          width: 100%;
+          border-radius: 12px;
+          background: #d914e4;
+        }
+
+        .categories {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 12px;
+        }
+
+        .cards {
+          flex-direction: column;
+          overflow: visible;
+          gap: 12px;
+        }
+
+        .item-card {
+          width: 100%;
+          flex: none;
+        }
+
+        .profile,
+        .panel {
+          width: 100%;
+        }
+
+        .stats {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      @media (max-width: 480px) {
+        .brand h1 {
+          font-size: 24px;
+        }
+
+        .hero h2 {
+          font-size: 24px;
+        }
+
+        .section-head h4 {
+          font-size: 16px;
+        }
+
+        .category span {
+          font-size: 10px;
+        }
+
+        .profile h3 {
+          font-size: 16px;
+        }
+
+        .stat strong {
+          font-size: 18px;
+        }
+
+        .item-title {
+          font-size: 13px;
+        }
+
+        .item-meta,
+        .item-distance {
+          font-size: 10px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" role="img" aria-label="GiveShare logo">
+              <path d="M7 18h34l-4 5v16H11V23z" fill="none" stroke="#f2f2f2" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M10 18 24 27 38 18" fill="none" stroke="#f2f2f2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M24 11c-2.8-4.8-11-4.2-11 2.4 0 7.3 11 10.8 11 10.8s11-3.5 11-10.8c0-6.6-8.2-7.2-11-2.4z" fill="none" stroke="#ff4c78" stroke-width="2.4" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1>GiveShare</h1>
+            <p>Share more. Help more</p>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Primary">
+          <a class="active" href="#home">Home</a>
+          <a href="#donation-history">Donation History</a>
+          <a href="#request-items">Request Items</a>
+          <a href="#my-donations">My Donations</a>
+          <a href="#my-requests">My Requests</a>
+          <a href="#my-profile">My Profile</a>
+        </nav>
+
+        <section class="sidebar-card">
+          <div class="hands">♥</div>
+          <h2>Small acts,<br />big impact.</h2>
+          <p>Thank you for helping our community!</p>
+        </section>
+      </aside>
+
+      <main class="main">
+        <div class="hero-row">
+          <section class="hero" id="home">
+            <h2>Share what you can,<br />receive what you need.</h2>
+            <p>GiveShare connects people in our community to share good things and create a better tomorrow.</p>
+            <div class="cta-row" id="request-items">
+              <button class="btn-primary">Donate an Item</button>
+              <button class="btn-secondary">Rquest an Item</button>
+            </div>
+          </section>
+        </div>
+
+        <div class="search-bar">
+          <div class="search-input">
+            <span class="search-icon">⌕</span>
+            <input type="text" placeholder="Search for items..." />
+          </div>
+          <button>Search</button>
+        </div>
+
+        <div class="section-head">
+          <h4>Browse Categories</h4>
+          <a href="#">View All</a>
+        </div>
+
+        <section class="categories">
+          <button class="category"><div class="chip"><svg class="category-icon" viewBox="0 0 24 24"><path d="M8 5.5 11.2 7.8h1.6L16 5.5l2 1.7-1.4 2.8v8.5H7.4V10L6 7.2z" /><path d="M9 8.2c0 2.3 6 2.3 6 0" /></svg></div><span>Clothes</span></button>
+          <button class="category"><div class="chip"><svg class="category-icon" viewBox="0 0 24 24"><path d="M6.5 6.5h5.2c1.2 0 2.3.8 2.3 1.8v9.2H8.5c-1.1 0-2-.8-2-1.8z" /><path d="M17.5 6.5h-5.2c-1.2 0-2.3.8-2.3 1.8v9.2h5.5c1.1 0 2-.8 2-1.8z" /><path d="M12 8v8" /></svg></div><span>Books</span></button>
+          <button class="category"><div class="chip"><svg class="category-icon" viewBox="0 0 24 24"><path d="M8 9.2c0-2.2 1.7-4 4-4s4 1.8 4 4" /><path d="M7.2 9.8h9.6c1 0 1.8.8 1.8 1.8v5.2c0 1-.8 1.8-1.8 1.8H7.2a1.8 1.8 0 0 1-1.8-1.8v-5.2c0-1 .8-1.8 1.8-1.8z" /><path d="M9.2 14h5.6" /><path d="M10 18.4v1.1" /><path d="M14 18.4v1.1" /></svg></div><span>School Supplies</span></button>
+          <button class="category"><div class="chip"><svg class="category-icon" viewBox="0 0 24 24"><circle cx="8.2" cy="7.6" r="2.1" /><circle cx="15.8" cy="7.6" r="2.1" /><circle cx="12" cy="11.6" r="5.5" /><circle cx="12" cy="12" r="1.2" class="filled" /><circle cx="10.2" cy="11.2" r="0.8" class="filled" /><circle cx="13.8" cy="11.2" r="0.8" class="filled" /><path d="M10.6 13.2c1 .8 1.8.8 2.8 0" /></svg></div><span>Toys</span></button>
+          <button class="category"><div class="chip"><svg class="category-icon" viewBox="0 0 24 24"><path d="M12 5.5v2.3" /><path d="M8.3 11.2c0-2 1.5-3.6 3.7-3.6s3.7 1.6 3.7 3.6" /><path d="M7.2 12h9.6l-1.1 4.2H8.3z" /><path d="M10 16.2h4" /><path d="M9 18.5h6" /></svg></div><span>Household Item</span></button>
+          <button class="category"><div class="chip"><svg class="category-icon" viewBox="0 0 24 24"><rect x="5.2" y="5.2" width="4.6" height="4.6" rx="1" /><rect x="14.2" y="5.2" width="4.6" height="4.6" rx="1" /><rect x="5.2" y="14.2" width="4.6" height="4.6" rx="1" /><rect x="14.2" y="14.2" width="4.6" height="4.6" rx="1" /></svg></div><span>More</span></button>
+         </section>
+
+        <div class="section-head">
+          <h4>Available Items</h4>
+          <a href="#">View All</a>
+        </div>
+
+        <section class="cards" id="my-donations">
+          <article class="item-card">
+            <div class="item-media card-sweater"></div>
+            <div class="item-body">
+              <h5 class="item-title">Warm Sweaters</h5>
+              <p class="item-meta">Clothes</p>
+              <p class="item-distance">2.1 km away</p>
+            </div>
+          </article>
+          <article class="item-card">
+            <div class="item-media card-books"></div>
+            <div class="item-body">
+              <h5 class="item-title">Assorted Books</h5>
+              <p class="item-meta">Books</p>
+              <p class="item-distance">1.4 km away</p>
+            </div>
+          </article>
+          <article class="item-card">
+            <div class="item-media card-bear"></div>
+            <div class="item-body">
+              <h5 class="item-title">Toys for Kids</h5>
+              <p class="item-meta">Toys</p>
+              <p class="item-distance">2.8 km away</p>
+            </div>
+          </article>
+        </section>
+      </main>
+
+      <aside class="rightbar">
+        <section class="profile" id="my-profile">
+          <div class="avatar" aria-hidden="true">ZG</div>
+          <h3>Zairra Gwapa</h3>
+          <span>Member since May 2024</span>
+          <div class="stats" aria-label="User stats">
+            <div class="stat"><strong>12</strong><small>Donated</small></div>
+            <div class="stat"><strong>8</strong><small>Received</small></div>
+            <div class="stat"><strong>20</strong><small>Requests</small></div>
+          </div>
+        </section>
+
+        <section class="panel quick-actions" id="my-requests">
+          <h4>Quick Actions</h4>
+          <div class="action-list">
+            <div class="action-item" data-view="request-items" role="button" tabindex="0">
+              <button type="button">+</button>
+              <div class="action-copy"><strong>Donate an Item</strong><span>Give what you no longer need</span></div>
+            </div>
+            <div class="action-item" data-view="my-requests" role="button" tabindex="0">
+              <div class="gift">🎁</div>
+              <div class="action-copy"><strong>Request an Item</strong><span>Ask for what you need</span></div>
+            </div>
+            <div class="action-item" data-view="home" role="button" tabindex="0">
+              <div class="emoji"></div>
+              <div class="action-copy"><strong>Browse Items</strong><span>Find items in the community</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel activity" id="donation-history">
+          <h4>Donation History</h4>
+          <div class="activity-list">
+            <div class="activity-item"><div class="check">◉</div><div><strong>You donated "Winter Jacket"</strong><time>May 20, 2026</time></div></div>
+            <div class="activity-item"><div class="check">◉</div><div><strong>You request "Textbooks"</strong><time>May 18, 2026</time></div></div>
+            <div class="activity-item"><div class="check">◉</div><div><strong>You received "Desk Lamp"</strong><time>May 15, 2026</time></div></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+    <script>
+      const views = {
+        home: {
+          heroTitle: 'Share what you can,<br />receive what you need.',
+          heroDescription: 'GiveShare connects people in our community to share good things and create a better tomorrow.',
+          primaryCta: 'Donate an Item',
+          secondaryCta: 'Request an Item',
+          sectionTitle: 'Available Items',
+          cards: [
+            { title: 'Warm Sweaters', meta: 'Clothes', distance: '2.1 km away', className: 'card-sweater' },
+            { title: 'Assorted Books', meta: 'Books', distance: '1.4 km away', className: 'card-books' },
+            { title: 'Toys for Kids', meta: 'Toys', distance: '2.8 km away', className: 'card-bear' },
+          ],
+          quickTitle: 'Quick Actions',
+          quickActions: [
+            { label: 'Donate an Item', helper: 'Give what you no longer need', view: 'request-items', icon: '+' },
+            { label: 'Request an Item', helper: 'Ask for what you need', view: 'my-requests', icon: '🎁' },
+            { label: 'Browse Items', helper: 'Find items in the community', view: 'my-donations', icon: '⌕' },
+          ],
+          activityTitle: 'Donation History',
+          activities: [
+            { title: 'You donated "Winter Jacket"', time: 'May 20, 2026' },
+            { title: 'You request "Textbooks"', time: 'May 18, 2026' },
+            { title: 'You received "Desk Lamp"', time: 'May 15, 2026' },
+          ],
+          profileName: 'Zairra Gwapa',
+          memberSince: 'Member since May 2024',
+          stats: [
+            { value: '12', label: 'Donated' },
+            { value: '8', label: 'Received' },
+            { value: '20', label: 'Requests' },
+          ],
+        },
+        'donation-history': {
+          heroTitle: 'See the impact<br />of every donation.',
+          heroDescription: 'Review recent donations, track what you have shared, and keep your giving history in one place.',
+          primaryCta: 'View My Donations',
+          secondaryCta: 'Request Again',
+          sectionTitle: 'Recent Donations',
+          cards: [
+            { title: 'Winter Jacket', meta: 'Donated May 20', distance: 'Completed', className: 'card-sweater' },
+            { title: 'Textbooks', meta: 'Donated May 18', distance: 'Completed', className: 'card-books' },
+            { title: 'Desk Lamp', meta: 'Donated May 15', distance: 'Completed', className: 'card-bear' },
+          ],
+          quickTitle: 'Helpful Actions',
+          quickActions: [
+            { label: 'Add a Donation', helper: 'Log another item', view: 'request-items', icon: '+' },
+            { label: 'Open Requests', helper: 'See what is needed now', view: 'my-requests', icon: '🎁' },
+            { label: 'Back to Home', helper: 'Return to the main feed', view: 'home', icon: '⌕' },
+          ],
+          activityTitle: 'Donation History',
+          activities: [
+            { title: 'You donated "Winter Jacket"', time: 'May 20, 2026' },
+            { title: 'You donated "Textbooks"', time: 'May 18, 2026' },
+            { title: 'You donated "Desk Lamp"', time: 'May 15, 2026' },
+          ],
+          profileName: 'Zairra Gwapa',
+          memberSince: 'Member since May 2024',
+          stats: [
+            { value: '12', label: 'Donated' },
+            { value: '8', label: 'Received' },
+            { value: '20', label: 'Requests' },
+          ],
+        },
+        'request-items': {
+          heroTitle: 'Request the items<br />you need most.',
+          heroDescription: 'Browse shared goods, choose what helps your household, and send a request in a couple of taps.',
+          primaryCta: 'Submit Request',
+          secondaryCta: 'Browse Donations',
+          sectionTitle: 'Suggested Items',
+          cards: [
+            { title: 'Kids Clothes Set', meta: 'Clothes', distance: '1.2 km away', className: 'card-sweater' },
+            { title: 'Reading Pack', meta: 'Books', distance: '0.9 km away', className: 'card-books' },
+            { title: 'School Backpack', meta: 'School Supplies', distance: '2.0 km away', className: 'card-bear' },
+          ],
+          quickTitle: 'Quick Actions',
+          quickActions: [
+            { label: 'Start a Request', helper: 'Open the request form', view: 'my-requests', icon: '🎁' },
+            { label: 'See Donations', helper: 'View available items', view: 'home', icon: '⌕' },
+            { label: 'View History', helper: 'Check your past activity', view: 'donation-history', icon: '+' },
+          ],
+          activityTitle: 'Recent Requests',
+          activities: [
+            { title: 'Requested "Kids Clothes Set"', time: 'May 21, 2026' },
+            { title: 'Requested "Reading Pack"', time: 'May 19, 2026' },
+            { title: 'Request approved for "School Backpack"', time: 'May 16, 2026' },
+          ],
+          profileName: 'Zairra Gwapa',
+          memberSince: 'Member since May 2024',
+          stats: [
+            { value: '12', label: 'Donated' },
+            { value: '8', label: 'Received' },
+            { value: '20', label: 'Requests' },
+          ],
+        },
+        'my-donations': {
+          heroTitle: 'Track what you<br />have shared.',
+          heroDescription: 'See your donated items, review where they went, and keep your contribution history organized.',
+          primaryCta: 'Add Donation',
+          secondaryCta: 'View History',
+          sectionTitle: 'My Donations',
+          cards: [
+            { title: 'Warm Sweaters', meta: 'Given to shelter drive', distance: 'Verified', className: 'card-sweater' },
+            { title: 'Assorted Books', meta: 'Shared with school club', distance: 'Verified', className: 'card-books' },
+            { title: 'Toys for Kids', meta: 'Delivered to charity box', distance: 'Verified', className: 'card-bear' },
+          ],
+          quickTitle: 'Next Steps',
+          quickActions: [
+            { label: 'Add More', helper: 'Donate another item', view: 'request-items', icon: '+' },
+            { label: 'Request Item', helper: 'Switch to request mode', view: 'my-requests', icon: '🎁' },
+            { label: 'Open Home', helper: 'Go back to browsing', view: 'home', icon: '⌕' },
+          ],
+          activityTitle: 'My Donations',
+          activities: [
+            { title: 'Warm Sweaters delivered', time: 'May 20, 2026' },
+            { title: 'Assorted Books delivered', time: 'May 14, 2026' },
+            { title: 'Toys for Kids delivered', time: 'May 09, 2026' },
+          ],
+          profileName: 'Zairra Gwapa',
+          memberSince: 'Member since May 2024',
+          stats: [
+            { value: '12', label: 'Donated' },
+            { value: '8', label: 'Received' },
+            { value: '20', label: 'Requests' },
+          ],
+        },
+        'my-requests': {
+          heroTitle: 'Manage the requests<br />you have made.',
+          heroDescription: 'Review open requests, track approvals, and keep an eye on the items you still need.',
+          primaryCta: 'Create Request',
+          secondaryCta: 'See Donations',
+          sectionTitle: 'Open Requests',
+          cards: [
+            { title: 'School Backpack', meta: 'Pending approval', distance: 'High priority', className: 'card-sweater' },
+            { title: 'Reading Pack', meta: 'Awaiting donor', distance: 'Medium priority', className: 'card-books' },
+            { title: 'Winter Shoes', meta: 'Matched', distance: 'Ready for pickup', className: 'card-bear' },
+          ],
+          quickTitle: 'Quick Actions',
+          quickActions: [
+            { label: 'Request More', helper: 'Submit a new item request', view: 'request-items', icon: '🎁' },
+            { label: 'See Home Feed', helper: 'Browse what is available', view: 'home', icon: '⌕' },
+            { label: 'View Donations', helper: 'Check your donation history', view: 'donation-history', icon: '+' },
+          ],
+          activityTitle: 'My Requests',
+          activities: [
+            { title: 'School Backpack is pending', time: 'May 22, 2026' },
+            { title: 'Reading Pack is waiting for a match', time: 'May 18, 2026' },
+            { title: 'Winter Shoes are ready for pickup', time: 'May 14, 2026' },
+          ],
+          profileName: 'Zairra Gwapa',
+          memberSince: 'Member since May 2024',
+          stats: [
+            { value: '12', label: 'Donated' },
+            { value: '8', label: 'Received' },
+            { value: '20', label: 'Requests' },
+          ],
+        },
+        'my-profile': {
+          heroTitle: 'Your profile keeps<br />all activity in one place.',
+          heroDescription: 'Review your stats, update your preferences, and keep track of how you participate in the community.',
+          primaryCta: 'Edit Profile',
+          secondaryCta: 'View Activity',
+          sectionTitle: 'Featured Items',
+          cards: [
+            { title: 'Warm Sweaters', meta: 'Profile highlights', distance: 'Pinned', className: 'card-sweater' },
+            { title: 'Assorted Books', meta: 'Profile highlights', distance: 'Pinned', className: 'card-books' },
+            { title: 'Toys for Kids', meta: 'Profile highlights', distance: 'Pinned', className: 'card-bear' },
+          ],
+          quickTitle: 'Profile Actions',
+          quickActions: [
+            { label: 'Edit Details', helper: 'Update your profile info', view: 'my-profile', icon: '+' },
+            { label: 'Check Requests', helper: 'Review your pending items', view: 'my-requests', icon: '🎁' },
+            { label: 'Return Home', helper: 'Jump back to browsing', view: 'home', icon: '⌕' },
+          ],
+          activityTitle: 'Activity Snapshot',
+          activities: [
+            { title: 'Profile viewed 6 times this week', time: 'Updated today' },
+            { title: '3 requests still open', time: 'Updated today' },
+            { title: '12 donations completed', time: 'Updated today' },
+          ],
+          profileName: 'Zairra Gwapa',
+          memberSince: 'Member since May 2024',
+          stats: [
+            { value: '12', label: 'Donated' },
+            { value: '8', label: 'Received' },
+            { value: '20', label: 'Requests' },
+          ],
+        },
+      };
+
+      const navLinks = Array.from(document.querySelectorAll('.nav a'));
+      const heroTitle = document.querySelector('.hero h2');
+      const heroDescription = document.querySelector('.hero p');
+      const primaryCta = document.querySelector('.cta-row .btn-primary');
+      const secondaryCta = document.querySelector('.cta-row .btn-secondary');
+      const sectionTitles = document.querySelectorAll('.section-head h4');
+      const availableItemsTitle = sectionTitles[1];
+      const cardsSection = document.querySelector('.cards');
+      const quickTitle = document.querySelector('.quick-actions h4');
+      const quickActions = document.querySelector('.quick-actions .action-list');
+      const activityTitle = document.querySelector('.activity h4');
+      const activityList = document.querySelector('.activity .activity-list');
+      const profileName = document.querySelector('.profile h3');
+      const profileMemberSince = document.querySelector('.profile span');
+      const profileStats = document.querySelector('.profile .stats');
+      const avatar = document.querySelector('.avatar');
+
+      function renderCards(cards) {
+        cardsSection.innerHTML = cards.map((card) => `
+          <article class="item-card">
+            <div class="item-media ${card.className}"></div>
+            <div class="item-body">
+              <h5 class="item-title">${card.title}</h5>
+              <p class="item-meta">${card.meta}</p>
+              <p class="item-distance">${card.distance}</p>
+            </div>
+          </article>
+        `).join('');
+      }
+
+      function renderQuickActions(actions) {
+        quickActions.innerHTML = actions.map((action) => `
+          <div class="action-item" data-view="${action.view}" role="button" tabindex="0">
+            <div class="gift">${action.icon}</div>
+            <div class="action-copy"><strong>${action.label}</strong><span>${action.helper}</span></div>
+          </div>
+        `).join('');
+      }
+
+      function renderActivities(activities) {
+        activityList.innerHTML = activities.map((activity) => `
+          <div class="activity-item"><div class="check">◉</div><div><strong>${activity.title}</strong><time>${activity.time}</time></div></div>
+        `).join('');
+      }
+
+      function renderStats(stats) {
+        profileStats.innerHTML = stats.map((stat) => `
+          <div class="stat"><strong>${stat.value}</strong><small>${stat.label}</small></div>
+        `).join('');
+      }
+
+      function setActiveView(viewName) {
+        const view = views[viewName] || views.home;
+
+        heroTitle.innerHTML = view.heroTitle;
+        heroDescription.textContent = view.heroDescription;
+        primaryCta.textContent = view.primaryCta;
+        secondaryCta.textContent = view.secondaryCta;
+        availableItemsTitle.textContent = view.sectionTitle;
+        quickTitle.textContent = view.quickTitle;
+        activityTitle.textContent = view.activityTitle;
+        profileName.textContent = view.profileName;
+        profileMemberSince.textContent = view.memberSince;
+        avatar.textContent = 'ZG';
+
+        renderCards(view.cards);
+        renderQuickActions(view.quickActions);
+        renderActivities(view.activities);
+        renderStats(view.stats);
+
+        navLinks.forEach((link) => {
+          const linkView = link.getAttribute('href').slice(1);
+          const isActive = linkView === viewName;
+          link.classList.toggle('active', isActive);
+          if (isActive) {
+            link.setAttribute('aria-current', 'page');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+
+        history.replaceState(null, '', `#${viewName}`);
+      }
+
+      navLinks.forEach((link) => {
+        link.addEventListener('click', (event) => {
+          event.preventDefault();
+          setActiveView(link.getAttribute('href').slice(1));
+        });
+      });
+
+      primaryCta.addEventListener('click', () => setActiveView('request-items'));
+      secondaryCta.addEventListener('click', () => setActiveView('my-requests'));
+
+      quickActions.addEventListener('click', (event) => {
+        const action = event.target.closest('.action-item');
+        if (!action) {
+          return;
+        }
+
+        const nextView = action.dataset.view;
+        if (nextView) {
+          setActiveView(nextView);
+        }
+      });
+
+      quickActions.addEventListener('keydown', (event) => {
+        const action = event.target.closest('.action-item');
+        if (!action || (event.key !== 'Enter' && event.key !== ' ')) {
+          return;
+        }
+
+        event.preventDefault();
+        const nextView = action.dataset.view;
+        if (nextView) {
+          setActiveView(nextView);
+        }
+      });
+
+      const initialView = window.location.hash.slice(1);
+      setActiveView(views[initialView] ? initialView : 'home');
+    </script>
+  </body>
+</html>
